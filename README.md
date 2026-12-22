@@ -6,67 +6,104 @@
 [![NuGet latest version](https://badgen.net/nuget/v/Functional.Toolkit.OptionType/latest)](https://nuget.org/packages/Functional.Toolkit.OptionType)
 [![NuGet downloads](https://img.shields.io/nuget/dt/Functional.Toolkit.OptionType)](https://www.nuget.org/packages/Functional.Toolkit.OptionType)
 
-
 Functional.Toolkit.OptionType is a lightweight library that provides an implementation of the Option type in C#.
-The Option type is a functional programming concept that represents a value that may or may not be present. 
-This can help reduce the number of null checks in your code, making it more robust and easier to reason about.
+An `Option<T>` represents a value that may or may not be present: it is either Some, with a value, or None.
+This reduces the number of null checks in your code and makes a missing value explicit.
 
-_Here its just a few examples, check all the available extensions in the [OptionExtensions.cs](https://github.com/ricardotondello/Functional.Toolkit.OptionType/blob/main/src/Functional.Toolkit.OptionType/OptionExtensions.cs) file_
+## Installation 🚀
 
-## Usage
+```shell
+dotnet add package Functional.Toolkit.OptionType
+```
+
+## Usage 🛠️
 
 ```csharp
-//Object Initialization
-
-var option1 = Option.From((ClassForTest)null); //will automatically determine if its None or Some based on the generic type
-var option2 = Option.From(new ClassForTest());
-var option3 = Option.None<ClassForTest>();
-var option4 = Option.Some(new ClassForTest());
-...
-
-//Sync
-var maybeClass = await MaybeGetClass();
-
-maybeClass
-    .WhenSome(value =>
-    {
-        Console.WriteLine($"Proceed doing something with the value: {value.Name}");
-        //It could be whatever you want, here you have the value of the type of the Option
-        //Example:
-        //Call another methods, write in the DB, Publish to a Service Bus, infinity...
-    })
-    .WhenNone(() =>
-    {
-        Console.WriteLine("Proceed as a fallback without the value");
-        //since the Option is None the value couldn't be found.
-        //Example:
-        //Write logs, alerts, whatever.
-    })
-    .WhenAny(maybeValue =>
-    {
-        Console.WriteLine("Despite having a value or not this will be execute and you can decide what to do.");
-        Console.WriteLine($"Does my object has a value? {maybeValue.HasValue}");
-    });
-
-
-//Async
-var maybeClassTask = MaybeGetClass();
-
-var result = await maybeClassTask
-    .WhenSomeAsync(value => 
-    { 
-        Console.WriteLine($"Proceed doing something with the value: {value.Name}");
-        return Task.CompletedTask;
-    })
-    .WhenNoneAsync(() =>
-    {
-        Console.WriteLine("Proceed as a fallback without the value");
-        return Task.CompletedTask;
-    }).WhenAnyAsync(maybeValue =>
-    {
-        Console.WriteLine($"Does my object has a value? {maybeValue.HasValue}");
-    });
+using Functional.Toolkit.OptionType;
 ```
+
+### Create an Option
+
+```csharp
+public record Customer(string Name);
+```
+
+```csharp
+var some = Option.Some(new Customer("Ann"));
+var none = Option.None<Customer>();
+
+// None when the value is null, Some otherwise
+var maybe = Option.From(FindCustomer("Bob"));
+
+// Values are also converted implicitly
+Option<int> number = 42;
+```
+
+### Read the value
+
+```csharp
+if (some.HasValue)
+{
+    Console.WriteLine(some.Value.Name); // Value throws InvalidOperationException when the Option is None
+}
+
+// Only for value types
+var emptyNumber = Option.None<int>();
+int? orNull = emptyNumber.ValueOrNull();       // null
+int? orDefault = emptyNumber.ValueOrDefault(); // 0
+int? orFallback = emptyNumber.ValueOr(10);     // 10
+```
+
+### React to an Option
+
+The `When` methods execute an action and return the original Option:
+
+```csharp
+maybe
+    .WhenSome(customer => Console.WriteLine($"Found {customer.Name}"))
+    .WhenNone(() => Console.WriteLine("Not found"))
+    .WhenAny(option => Console.WriteLine($"Has a value? {option.HasValue}"));
+```
+
+### Transform and chain
+
+`Map` converts the value. The `On` methods continue with the Option returned by the function:
+
+```csharp
+Option<int> nameLength = maybe.Map(customer => customer.Name.Length);
+
+var customerOrGuest = maybe.OnNone(() => Option.Some(new Customer("Guest")));
+```
+
+### Async
+
+The `Async` methods work on a `Task<Option<T>>`, so you await only once:
+
+```csharp
+var result = await GetCustomerAsync("Ann")
+    .WhenSomeAsync(customer => SendEmailAsync(customer))
+    .WhenNoneAsync(() => LogMissingAsync())
+    .WhenAnyAsync(option => Console.WriteLine($"Has a value? {option.HasValue}"));
+```
+
+### Available methods
+
+| | `Option<T>` | `Task<Option<T>>` |
+|---|---|---|
+| Read the value | `ValueOrNull`, `ValueOrDefault`, `ValueOr` | |
+| Execute an action | `WhenSome`, `WhenNone`, `WhenAny` | `WhenSomeAsync`, `WhenNoneAsync`, `WhenAnyAsync` |
+| Continue with another Option | `OnSome`, `OnNone`, `OnAny` | `OnSomeAsync`, `OnNoneAsync`, `OnAnyAsync` |
+| Convert the value | `Map` | `MapAsync` |
+
+`WhenSome`, `WhenNone`, `OnSome` and `OnNone` also accept async delegates.
+
+> `OnAnyAsync(() => ...)` does not await the source task. Use `OnAnyAsync(option => ...)` when the first operation must finish before the next one starts.
+
+## Compatibility 🧩
+
+The package targets .NET Standard 2.1, so it works with .NET Core 3.0 and later, including all current .NET versions. It has no runtime dependencies.
+
+The extension methods are written with the C# 14 `extension` block syntax. The compiler still emits regular extension methods, so you can call them from projects that use an older C# version. Only building this repository requires the .NET 10 SDK or later.
 
 ## Contributing
 
