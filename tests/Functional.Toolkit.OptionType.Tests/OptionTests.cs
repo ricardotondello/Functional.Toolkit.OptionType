@@ -218,4 +218,31 @@ public class OptionTests
         // Assert
         Assert.True(option1.GetHashCode() > 0);
     }
+
+    [Fact]
+    public void GetHashCode_WhenNoneOfReferenceType_ShouldNotThrowAndBeEqual()
+    {
+        // Arrange
+        var option1 = Option.None<string>();
+        var option2 = Option.From((string)null!);
+
+        // Act & Assert
+        Assert.Equal(option1, option2);
+        Assert.Equal(option1.GetHashCode(), option2.GetHashCode());
+    }
+
+    [Fact]
+    public void Option_WhenNoneOfReferenceType_ShouldWorkAsDictionaryKey()
+    {
+        // Arrange
+        var dictionary = new Dictionary<Option<string>, int>
+        {
+            [Option.None<string>()] = 1,
+            [Option.Some("a")] = 2
+        };
+
+        // Act & Assert
+        Assert.Equal(1, dictionary[Option.None<string>()]);
+        Assert.Equal(2, dictionary[Option.Some("a")]);
+    }
 }

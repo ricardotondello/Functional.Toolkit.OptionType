@@ -12,6 +12,12 @@
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <Authors>Ricardo Tondello</Authors>
         <PackageIcon>rt.png</PackageIcon>
+        <PackageProjectUrl>https://github.com/ricardotondello/Functional.Toolkit.OptionType</PackageProjectUrl>
+        <PackageTags>option;option-type;maybe;optional;null-safety;functional;async</PackageTags>
+
+        <!-- Ship the XML documentation so that IntelliSense shows it -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
         <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
         <!-- Enable symbols for debugging -->
         <IncludeSymbols>true</IncludeSymbols>
