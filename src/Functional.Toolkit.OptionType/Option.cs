@@ -8,7 +8,7 @@ public readonly struct Option<T> : IEquatable<Option<T>>
 {
     private static readonly Option<T> Default = new(default, false);
 
-    private readonly T _value;
+    private readonly T? _value;
 
     /// <summary>
     /// The value of the Option.
@@ -23,7 +23,7 @@ public readonly struct Option<T> : IEquatable<Option<T>>
                 throw new InvalidOperationException();
             }
 
-            return _value;
+            return _value!;
         }
     }
 
@@ -45,7 +45,7 @@ public readonly struct Option<T> : IEquatable<Option<T>>
     /// Converts a value to an Option: None when it is null, Some otherwise.
     /// </summary>
     /// <param name="value">The value to convert.</param>
-    public static implicit operator Option<T>(T value) => Option.From(value);
+    public static implicit operator Option<T>(T? value) => Option.From(value);
 
     /// <summary>
     /// Two Options are equal when both are empty, or when both have equal values.
@@ -53,7 +53,7 @@ public readonly struct Option<T> : IEquatable<Option<T>>
     /// <param name="other">The Option to compare with.</param>
     /// <returns><c>true</c> if they are equal, otherwise <c>false</c>.</returns>
     public bool Equals(Option<T> other) =>
-        !HasValue && !other.HasValue || HasValue && other.HasValue && Value.Equals(other.Value);
+        !HasValue && !other.HasValue || HasValue && other.HasValue && Value!.Equals(other.Value);
 
     /// <summary>
     /// Checks whether two Options are equal.
@@ -66,7 +66,7 @@ public readonly struct Option<T> : IEquatable<Option<T>>
     public static bool operator !=(Option<T> a, Option<T> b) => !(a == b);
 
     /// <inheritdoc />
-    public override bool Equals(object obj)
+    public override bool Equals(object? obj)
     {
         if (ReferenceEquals(null, obj)) return false;
         return obj is Option<T> option && Equals(option);
@@ -82,7 +82,7 @@ public readonly struct Option<T> : IEquatable<Option<T>>
 
         unchecked
         {
-            return (_value.GetHashCode() * 397) ^ HasValue.GetHashCode();
+            return (_value!.GetHashCode() * 397) ^ HasValue.GetHashCode();
         }
     }
 
@@ -90,9 +90,9 @@ public readonly struct Option<T> : IEquatable<Option<T>>
     /// Returns the text <c>Some&lt;Type&gt;(value)</c> or <c>None&lt;Type&gt;</c>.
     /// </summary>
     public override string ToString() =>
-        HasValue ? $"Some<{typeof(T).Name}>({Value.ToString()})" : $"None<{typeof(T).Name}>";
+        HasValue ? $"Some<{typeof(T).Name}>({Value!.ToString()})" : $"None<{typeof(T).Name}>";
 
-    private Option(T value, bool hasValue)
+    private Option(T? value, bool hasValue)
     {
         if (hasValue && value == null)
         {

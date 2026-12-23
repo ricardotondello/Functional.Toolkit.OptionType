@@ -11,7 +11,7 @@ public static class Option
     /// <param name="valueOrNull">The value, or null.</param>
     /// <typeparam name="T">The type of the value.</typeparam>
     /// <returns>None when the value is null, Some otherwise.</returns>
-    public static Option<T> From<T>(T valueOrNull) => valueOrNull == null ? None<T>() : Some(valueOrNull);
+    public static Option<T> From<T>(T? valueOrNull) => valueOrNull == null ? None<T>() : Some(valueOrNull);
 
     /// <summary>
     /// Creates an Option from a value that may be null.
