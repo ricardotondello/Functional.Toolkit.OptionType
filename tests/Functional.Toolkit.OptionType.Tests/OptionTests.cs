@@ -8,7 +8,7 @@ public class OptionTests
     public void Should_Return_OptionNone_If_Value_Is_Null()
     {
         // Act
-        var option1 = Option.From((OptionTestClass)null);
+        var option1 = Option.From((OptionTestClass?)null);
         var option2 = Option.From((OptionTestStruct?)null);
 
         // Assert
@@ -26,7 +26,7 @@ public class OptionTests
     {
         // Act
         // Assert
-        Assert.Throws<ArgumentNullException>(() => Option.Some<OptionTestClass>(null));
+        Assert.Throws<ArgumentNullException>(() => Option.Some<OptionTestClass>(null!));
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class OptionTests
 
         // Act
         var option1 = Option.From(obj1);
-        var option2 = Option.From((OptionTestClass)null);
+        var option2 = Option.From((OptionTestClass?)null);
 
 
         // Assert

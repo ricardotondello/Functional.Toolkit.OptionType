@@ -162,7 +162,7 @@ public static class OptionExtensions
         /// <typeparam name="TY">The generic type of the resulting Option.</typeparam>
         /// <param name="fn">The function to be applied to the Option's value.</param>
         /// <returns>A new Option containing the result of the function.</returns>
-        public Option<TY> Map<TY>(Func<T, TY> fn) =>
+        public Option<TY> Map<TY>(Func<T, TY?> fn) =>
             option.HasValue ? Option.From(fn(option.Value)) : Option.None<TY>();
     }
 
@@ -285,7 +285,7 @@ public static class OptionExtensions
         /// <typeparam name="TY">The generic type of the resulting Option.</typeparam>
         /// <param name="fn">The function to be applied to the Option's value.</param>
         /// <returns>A task representing the new Option containing the result of the function.</returns>
-        public async Task<Option<TY>> MapAsync<TY>(Func<T, TY> fn)
+        public async Task<Option<TY>> MapAsync<TY>(Func<T, TY?> fn)
         {
             var option = await optionTask;
             return option.HasValue ? Option.From(fn(option.Value)) : Option.None<TY>();
